@@ -85,6 +85,7 @@ dsh web --patch D:\path\to\dsh-bettercontinuation\cordis.patch.yml
 | `pollSeconds` | `2` | Script and host polling cadence |
 | `stallMinutes` | `5` | No-movement threshold for a stall |
 | `stallGrace` | `1` | Frozen windows tolerated before reporting a stall |
+| `missingFileMinutes` | `2` | End the wait when the watched file still does not exist after this long (0 disables) |
 | `sliceMinutes` | `5` | Registry re-read interval for job-only watches |
 | `quietHours` | off | `HH:MM-HH:MM` local time; waits and wake-ups inside it are deferred |
 | `autoGuard` | `true` | Arm a wake-up when a turn stops with live jobs and nothing watching |

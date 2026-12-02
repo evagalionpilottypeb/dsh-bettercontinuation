@@ -24,6 +24,8 @@ export interface Config {
   stallMinutes?: number
   /** Consecutive stall segments tolerated before the wait reports a stall. Default 1. */
   stallGrace?: number
+  /** A watched file that still does not exist after this long ends the wait. Default 2; 0 disables. */
+  missingFileMinutes?: number
   /** How often a job-only wait re-reads the registry, in minutes. Default 5. */
   sliceMinutes?: number
   /** Arm an end-of-turn wake-up when a turn stops with live background jobs. Default true. */
@@ -54,6 +56,7 @@ export const Config: z<Config> = z.object({
   pollSeconds: z.number().min(0.5).max(60).default(2),
   stallMinutes: z.number().min(1).max(720).default(5),
   stallGrace: z.number().min(0).max(10).default(1),
+  missingFileMinutes: z.number().min(0).max(720).default(2),
   sliceMinutes: z.number().min(1).max(120).default(5),
   autoGuard: z.boolean().default(true),
   guardMinutes: z.number().min(1).max(720).default(10),
@@ -74,6 +77,7 @@ export interface ResolvedConfig {
   readonly pollMs: number
   readonly stallMs: number
   readonly stallGrace: number
+  readonly missingFileMs: number
   readonly sliceMs: number
   readonly autoGuard: boolean
   readonly guardDelayMs: number
@@ -101,6 +105,7 @@ export function resolveConfig(input: Config | undefined): ResolvedConfig {
     pollMs: Math.round((config.pollSeconds ?? 2) * 1_000),
     stallMs: Math.round((config.stallMinutes ?? 5) * 60_000),
     stallGrace: config.stallGrace ?? 1,
+    missingFileMs: Math.round((config.missingFileMinutes ?? 2) * 60_000),
     sliceMs: Math.round((config.sliceMinutes ?? 5) * 60_000),
     autoGuard: config.autoGuard ?? true,
     guardDelayMs: Math.round((config.guardMinutes ?? 10) * 60_000),

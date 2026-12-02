@@ -22,6 +22,8 @@ export interface Config {
     stallMinutes?: number;
     /** Consecutive stall segments tolerated before the wait reports a stall. Default 1. */
     stallGrace?: number;
+    /** A watched file that still does not exist after this long ends the wait. Default 2; 0 disables. */
+    missingFileMinutes?: number;
     /** How often a job-only wait re-reads the registry, in minutes. Default 5. */
     sliceMinutes?: number;
     /** Arm an end-of-turn wake-up when a turn stops with live background jobs. Default true. */
@@ -53,6 +55,7 @@ export interface ResolvedConfig {
     readonly pollMs: number;
     readonly stallMs: number;
     readonly stallGrace: number;
+    readonly missingFileMs: number;
     readonly sliceMs: number;
     readonly autoGuard: boolean;
     readonly guardDelayMs: number;

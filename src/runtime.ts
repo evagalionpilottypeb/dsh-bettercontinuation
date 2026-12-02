@@ -273,7 +273,6 @@ export class ContinuationEngine {
         kind: args.kind ?? existing.kind,
         ...(etaAt === undefined ? {} : { etaAt }),
         ...(deadlineAt === undefined ? {} : { deadlineAt }),
-        ...(args.max_minutes === undefined ? {} : { maxChecks: Math.max(existing.maxChecks, partsToChecks(args.max_minutes, this.deps.config)) }),
       }
       this.replacePlan(refreshed)
       return refreshed
@@ -287,9 +286,7 @@ export class ContinuationEngine {
       ...(etaAt === undefined ? {} : { etaAt }),
       ...(deadlineAt === undefined ? {} : { deadlineAt }),
       checks: 0,
-      maxChecks: args.max_minutes === undefined
-        ? this.deps.config.maxChecks
-        : Math.max(1, partsToChecks(args.max_minutes, this.deps.config)),
+      maxChecks: this.deps.config.maxChecks,
       watch: spec,
       status: 'active',
     }
@@ -372,6 +369,7 @@ export class ContinuationEngine {
     let stallCount = 0
     let stallValue: number | undefined
     let stallOut = false
+    let missingFileOut = false
     let extended = false
 
     for (;;) {
@@ -383,6 +381,16 @@ export class ContinuationEngine {
       stallBase ??= reading
 
       if (observed.verdict === 'done' || observed.verdict === 'failed') break
+      // A watched file that never appears cannot be polled into completion: it
+      // usually means the writer chose another path or the job died early. Report
+      // it instead of spending the whole budget on a missing path.
+      if (spec.file !== undefined
+        && observed.file?.error !== undefined
+        && this.deps.config.missingFileMs > 0
+        && at - startedAt >= this.deps.config.missingFileMs) {
+        missingFileOut = true
+        break
+      }
       if (observed.verdict === 'stalled') {
         // Do not hand the turn back on the first frozen window: a quiet build or a
         // slow network hand-off is not a decision point yet. Re-baseline and give
@@ -474,10 +482,12 @@ export class ContinuationEngine {
       }
     }
 
-    const verdict: Verdict = stallOut ? 'stalled' : finalSnapshot.verdict
-    const reason = stallOut
-      ? `no progress for ${formatDuration(this.deps.config.stallMs)} (${finalSnapshot.metric.value} bytes)`
-      : gateFailure === undefined ? finalSnapshot.reason : `${finalSnapshot.reason}; ${gateFailure}`
+    const verdict: Verdict = stallOut || missingFileOut ? 'stalled' : finalSnapshot.verdict
+    const reason = missingFileOut
+      ? `the watched file never appeared (${finalSnapshot.file?.error ?? 'missing'})`
+      : stallOut
+        ? `no progress for ${formatDuration(this.deps.config.stallMs)} (${finalSnapshot.metric.value} bytes)`
+        : gateFailure === undefined ? finalSnapshot.reason : `${finalSnapshot.reason}; ${gateFailure}`
     if (verdict === 'done') {
       plan.status = 'done'
       this.recordCalibration(plan, finishedAt)
@@ -872,10 +882,4 @@ export class ContinuationEngine {
       this.timer = undefined
     }
   }
-}
-
-/** Turn a total budget in minutes into a check budget. */
-function partsToChecks(minutes: number, config: ResolvedConfig): number {
-  const chunks = Math.ceil((minutes * MINUTE) / config.maxWaitMs)
-  return Math.min(config.maxChecks * 4, Math.max(1, chunks))
 }

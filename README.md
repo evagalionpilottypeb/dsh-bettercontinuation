@@ -114,6 +114,7 @@ dsh web --patch D:\path\to\dsh-bettercontinuation\cordis.patch.yml
 | `pollSeconds` | `2` | 脚本与宿主的轮询间隔 |
 | `stallMinutes` | `5` | 观测值多久不动判定为停滞 |
 | `stallGrace` | `1` | 停滞宽限：容忍几次冻结窗口后才汇报 |
+| `missingFileMinutes` | `2` | 监视的文件超过这么久仍不存在就结束等待并报告（0 关闭） |
 | `sliceMinutes` | `5` | 只有 job 可看时，多久重读一次注册表 |
 | `quietHours` | 关闭 | `HH:MM-HH:MM` 本地时间；落在窗口内的等待/唤醒顺延到窗口结束 |
 | `autoGuard` | `true` | 回合结束时仍有活跃 job 且无等待在跑 → 武装一次到点唤醒 |

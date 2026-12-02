@@ -26,11 +26,15 @@ Initial release.
   window end and reported as such.
 - A just-passed clock ETA is treated as overdue, not as tomorrow's deadline.
 - A wait that declares neither an ETA nor a completion criterion holds only a short default (defaultEtaMinutes, 10) instead of the whole budget.
+- A watched file that never appears ends the wait after `missingFileMinutes` (2)
+  with a `stalled` verdict instead of spending the budget on a missing path.
+- The plan check budget comes from `maxChecks` instead of being derived from
+  `max_minutes`, because one long hold is one check now.
 - Default hold of three hours (`maxWaitMinutes: 180`) — no host-side tool timeout
   applies, because the plugin declares no `timeoutMs`.
 - Structural job watching (no hard dependency on `ctx.jobs`), tolerant state file
   under `<DSH_HOME>/data/dsh-bettercontinuation/state.json`.
-- 42 tests, including real Python gate tests and end-to-end growing-file and log
+- 45 tests, including real Python gate tests and end-to-end growing-file and log
   runs.
 
 ### Notes

@@ -75,6 +75,25 @@ test('a wait with neither an ETA nor a completion criterion holds only the short
   subject.engine.dispose()
 })
 
+test('a watched file that never appears is reported after its grace, not after the budget', async () => {
+  const subject = harness({ config: { missingFileMinutes: 2, maxWaitMinutes: 180, segmentMinutes: 1 } })
+  const startedAt = subject.clock.now
+
+  const outcome = await subject.engine.wait(subject.agent, {
+    note: 'file that never shows up',
+    minutes: 60,
+    file: join(tmpdir(), 'bc-never-created.bin'),
+    target_bytes: 1_000,
+    success: 'file',
+  })
+
+  assert.equal(outcome.verdict, 'stalled')
+  assert.match(outcome.reason, /never appeared/)
+  assert.equal(subject.clock.now - startedAt >= 2 * MINUTE, true)
+  assert.ok(outcome.waitedMs < 60 * MINUTE, `expected the grace to end the hold, waited ${outcome.waitedMs}ms`)
+  subject.engine.dispose()
+})
+
 test('a stall is tolerated once, then reported', async () => {
   const subject = harness({ config: { stallMinutes: 1, stallGrace: 1, sliceMinutes: 1, maxWaitMinutes: 180 } })
   subject.jobs.push({ ...RUNNING_JOB, startedAt: subject.clock.now })
