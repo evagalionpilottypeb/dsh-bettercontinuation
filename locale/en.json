@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Better continuation",
+    "description": "Blocks the turn until the ETA you promised, using a sleeping Python script that also watches the file, so a long job is checked at the time you said instead of waiting for a notification.",
+    "detail": "docs/DETAIL.md"
+  }
+}

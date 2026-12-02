@@ -1,0 +1,32 @@
+# dsh-bettercontinuation bundle patch.
+#
+# Installs the host plugin row that registers the continuation tools and the
+# end-of-turn guard. `dsh plugin --profile <name> add <path-or-git-url>` applies
+# this patch automatically — do NOT insert the same row again in the profile
+# patch, duplicate ids crash the loader.
+- insert:
+    - id: dsh-bettercontinuation
+      name: 'dsh-bettercontinuation'
+      # Optional configuration; every field has a default and each one is
+      # documented in README.md § 配置.
+      #
+      # config:
+      #   # Wall-clock window in which no wake-up may fire. Local time, "HH:MM-HH:MM".
+      #   quietHours: '23:55-07:30'
+      #   # How long one continuation_wait call may hold the turn, in minutes.
+      #   # Sleeping costs no tokens, so three hours is the default.
+      #   maxWaitMinutes: 180
+      #   # Longest single sleep before the host re-observes (rate extension).
+      #   segmentMinutes: 30
+      #   # Polling cadence of the script and the host.
+      #   pollSeconds: 2
+      #   # A watched metric that does not move for this long is a stall.
+      #   stallMinutes: 5
+      #   # Frozen windows tolerated before the wait reports a stall.
+      #   stallGrace: 1
+      #   # Job-registry re-read interval for watches without a file.
+      #   sliceMinutes: 5
+      #   # Safety net: arm a wake-up when a turn ends with live background jobs.
+      #   autoGuard: true
+      #   guardMinutes: 10
+      #   maxGuardChecks: 6
